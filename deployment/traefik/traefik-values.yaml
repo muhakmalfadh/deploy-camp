@@ -1,0 +1,23 @@
+deployment:
+  kind: DaemonSet
+
+service:
+  type: LoadBalancer
+
+dashboard:
+  enabled: true
+  ingressRoute: false
+
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: "muhakmalfadh@gmail.com"
+      storage: "/data/acme.json"
+      httpChallenge:
+        entryPoint: web

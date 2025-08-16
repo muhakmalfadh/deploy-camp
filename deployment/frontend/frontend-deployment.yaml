@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: frontend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: car-prediction-ui
+  namespace: frontend
+  labels:
+    app: car-prediction-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: car-prediction-ui
+  template:
+    metadata:
+      labels:
+        app: car-prediction-ui
+    spec:
+      containers:
+      - name: ui-container
+        image: muhakmalfadh/deploy-camp-ui:latest
+        ports:
+        - containerPort: 80 
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: car-prediction-ui-service
+  namespace: frontend
+spec:
+  selector:
+    app: car-prediction-ui
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ui-ingress
+  namespace: frontend
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`dc.ui.episto.my.id`)
+      kind: Rule
+      services:
+        - name: car-prediction-ui-service
+          port: 80
+  tls:
+    certResolver: letsencrypt

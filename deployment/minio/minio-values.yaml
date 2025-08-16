@@ -1,0 +1,32 @@
+existingSecret: "minio-credentials"
+
+mode: standalone
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: "250m"
+
+ingress:
+  enabled: true
+  ingressClassName: "traefik"
+  hosts:
+    - dc.minio.api.episto.my.id
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.tls.certresolver: "letsencrypt"
+    traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
+
+consoleIngress:
+  enabled: true
+  ingressClassName: "traefik"
+  hosts:
+    - dc.minio.episto.my.id
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.tls.certresolver: "letsencrypt"
+    traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
+
+persistence:
+  enabled: true
+  size: 10Gi

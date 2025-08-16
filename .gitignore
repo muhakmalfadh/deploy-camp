@@ -1,0 +1,55 @@
+# --- Python & uv ---
+# Ignore the virtual environment folder
+.venv/
+env/
+venv/
+
+# Ignore Python cache and compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore build artifacts and distribution files
+build/
+dist/
+*.egg-info/
+*.egg
+
+# --- MLflow & Machine Learning ---
+# Ignore MLflow's local tracking directory, which can become very large
+mlruns/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore large data files. It's better to provide instructions on how to get the data.
+*.csv
+*.pkl
+
+# --- Deployment & Kubernetes ---
+# CRITICAL: Ignore all files containing secrets.
+# This pattern will match any file ending in -secrets.yaml or -secret.yaml
+*-secrets.yaml
+*-secret.yaml
+
+# Ignore Helm chart values files if they contain sensitive information.
+# It's better to use a template and provide secrets separately.
+# *-values.yaml
+
+# --- General ---
+# Ignore environment variable files
+.env
+.env.*
+!.env.example
+
+# Ignore IDE and editor configuration files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignore macOS and Windows system files
+.DS_Store
+Thumbs.db
+

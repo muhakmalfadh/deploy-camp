@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: car-prediction-api
+  namespace: backend
+  labels:
+    app: car-prediction-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: car-prediction-api
+  template:
+    metadata:
+      labels:
+        app: car-prediction-api
+    spec:
+      containers:
+      - name: api-container
+        image: muhakmalfadh/deploy-camp-api:latest
+        ports:
+        - containerPort: 8000 
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: car-prediction-api-service
+  namespace: backend
+spec:
+  selector:
+    app: car-prediction-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-ingress
+  namespace: backend
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`dc.api.episto.my.id`)
+      kind: Rule
+      middlewares:
+        - name: cors-headers
+      services:
+        - name: car-prediction-api-service
+          port: 80
+  tls:
+    certResolver: letsencrypt
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cors-headers
+  namespace: backend
+spec:
+  headers:
+    accessControlAllowMethods:
+      - "GET"
+      - "POST"
+      - "OPTIONS"
+      - "PUT"
+    accessControlAllowOriginList:
+      - "https://dc.ui.episto.my.id"
+    accessControlAllowHeaders:
+      - "*"
+    accessControlAllowCredentials: true
